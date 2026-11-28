@@ -105,10 +105,6 @@ Required for building:
 - Git, if the repository is cloned. Git is not required when downloading the repository as a ZIP archive.
 - Internet access during the first build so PlatformIO can download the ESP8266 platform and framework packages.
 
-Additionally, for manual flashing:
-
-- [Official Espressif esptool documentation for ESP8266](https://docs.espressif.com/projects/esptool/en/latest/esp8266/). The binary can be flashed with esptool or another compatible method by following the official instructions.
-
 No separate Python packages are required by the project scripts; they use Python standard-library modules available in the PlatformIO build environment.
 
 #### 1.5.5 Pairing the remote
@@ -282,8 +278,6 @@ The resulting firmware image is located here:
 
 The PRE script validates the configuration, allocates codes and creates `include/WizMoteCodeMap.h`. The POST script generates WLED templates only after the firmware binary has been created successfully. If the build fails, do not assume that existing `remoteN.json` files match the failed configuration.
 
-After building, flash `firmware.bin` using any method suitable for the adapter and remote, after connecting the UART adapter to the remote as described below. For manual flashing, follow the [official Espressif esptool documentation for ESP8266](https://docs.espressif.com/projects/esptool/en/latest/esp8266/).
-
 ### 1.9 Connecting UART to the remote
 
 The tested remote exposes pads labelled `EN`, `3.3V`, `IO0`, `GND`, `RX` and `TX`. Connect the UART adapter as follows:
@@ -297,13 +291,31 @@ The tested remote exposes pads labelled `EN`, `3.3V`, `IO0`, `GND`, `RX` and `TX
 | `IO0` | GND only while entering the serial bootloader | ESP8266 boot-mode selection |
 | `EN` | 3.3 V / logic HIGH | Chip enable; it must be HIGH for normal operation |
 
-For serial programming, `IO0` must be LOW when the ESP8266 enters its bootloader. The flashing procedure is not covered in this README; see the official esptool documentation.
+For serial programming, `IO0` must be LOW when the ESP8266 enters its bootloader.
 
 Do not connect a 5 V UART signal to the ESP8266. If the adapter's 3.3 V output cannot provide stable power, use a suitable regulated 3.3 V supply and connect the grounds. Do not leave batteries in the remote while powering it from the adapter unless the circuit prevents reverse current.
 
-After flashing, disconnect `IO0` and briefly connect `EN` to `GND` to restart the remote in normal mode. You can then check the remote without fully disconnecting the UART adapter.
+### 1.10 Backing up the original firmware
 
-### 1.10 WLED integration
+Before flashing a new version, make sure to save a full dump of the remote's original SPI flash. This will allow you to restore the factory firmware and other data if you need to return the remote to its original state. The tested remote has 2 MB of flash.
+
+This can be done, for example, using esptool from Python:
+
+Connect `IO0` to `GND` to enter the ESP8266 serial bootloader mode, briefly connect `EN` to `GND`, then release `EN` while keeping `IO0` connected to `GND`. Replace `COM6` with the COM port used by your adapter, then run:
+
+```bash
+python -m esptool --chip esp8266 --port COM6 --baud 115200 --before no-reset --after no-reset read-flash 0 0x200000 wizmote_original_firmware.bin
+```
+
+The command reads all 2 MB of flash starting at address `0` and saves the dump to `wizmote_original_firmware.bin`. Reading may fail due to an unstable connection; simply repeat the command several times until it succeeds. Keep this backup in a safe place outside the project folder. The `read-flash` command is described in the [official Espressif documentation](https://docs.espressif.com/projects/esptool/en/latest/esp8266/esptool/basic-commands.html#read-flash-contents-read-flash).
+
+### 1.11 Flashing the remote
+
+After building the project and creating a backup of the original flash, flash `firmware.bin` using any method suitable for your adapter and remote. For manual flashing with esptool, follow the [official Espressif documentation for ESP8266](https://docs.espressif.com/projects/esptool/en/latest/esp8266/).
+
+After flashing the remote, disconnect `IO0` and briefly connect `EN` to `GND` to restart the remote in normal mode. You can then check that it is working without fully disconnecting the UART adapter.
+
+### 1.12 WLED integration
 
 The remote can send the same ESP-NOW protocol to other compatible receivers, but the automatically generated JSON templates are intended for WLED's `remote.json` feature.
 
@@ -321,7 +333,7 @@ For a WLED controller assigned to bank `N`:
 
 Each WLED controller can use the template for the bank assigned to it. The remote transmits codes only for the currently selected bank, so other controllers with templates for different banks will not execute those commands.
 
-#### 1.10.1 Custom command examples
+#### 1.12.1 Custom command examples
 
 Load preset 5:
 
@@ -343,13 +355,13 @@ Set brightness to 128:
 
 The WLED JSON API supports state objects with parameters such as `on`, `bri`, `ps`, `nl` and others; see the [official JSON API documentation](https://kno.wled.ge/interfaces/json-api/). The remote command parser also accepts HTTP API command strings in the `cmd` parameter.
 
-### 1.11 Wake-up behaviour and limitations
+### 1.13 Wake-up behaviour and limitations
 
 The Arduino-ESP8266 core provides a weak `initVariant()` hook that is called after basic hardware initialization but before the sketch's `setup()`. The firmware overrides this hook and performs a short raw GPIO scan there — before Serial, EEPROM, Wi-Fi and the project's normal initialization. The scan runs for no more than 15 ms, captures the first non-zero HC165 button mask and passes it to the regular event scanner. The early sample uses a 50 µs settling delay after the LOAD pulse; normal button scanning retains its separate 50 µs settling delay. The regular scanner moves the captured press start time backwards by `DEBOUNCE_DELAY`, so a release during the remaining initialization can still produce a normal button event.
 
 There is a hardware limitation that cannot be eliminated by firmware alone: a press that ends **before the early `initVariant()` scan reaches the HC165 inputs** cannot be recovered in software. Capturing such a pulse requires hardware press latching or a circuit that holds the signal until the controller is ready. This change moves the first application-level sample earlier, but it cannot eliminate the ESP8266 boot time itself. For very short wake-up presses, holding the button until the remote starts is more reliable. The original hook is described in the [Arduino-ESP8266 core startup code](https://github.com/esp8266/Arduino/blob/master/cores/esp8266/core_esp8266_main.cpp).
 
-### 1.12 References
+### 1.14 References
 
 - [WLED ESP-NOW documentation](https://kno.wled.ge/interfaces/espnow/)
 - [WLED JSON API documentation](https://kno.wled.ge/interfaces/json-api/)
@@ -358,7 +370,6 @@ There is a hardware limitation that cannot be eliminated by firmware alone: a pr
 - [Espressif esptool — ESP8266 flashing guide](https://docs.espressif.com/projects/esptool/en/latest/esp8266/esptool/flashing-firmware.html)
 - [Earlier HC165-compatible WizMote derivative](https://github.com/jacepetersen12/wled-wizmote-expanded)
 - [Earlier WizMote firmware](https://github.com/zango-me/wled_wizmote)
-- [Earlier WizMote firmware](https://github.com/krakowski/wizmod)
 ---
 
 ## 2. Русский
@@ -638,8 +649,6 @@ Short всегда включён. Настройка Long независима 
 
 PRE-скрипт до компиляции проверяет конфигурацию, распределяет коды и создаёт `include/WizMoteCodeMap.h`. POST-скрипт генерирует WLED-шаблоны только после успешного создания бинарного файла. Если сборка завершилась ошибкой, не считайте существующие `remoteN.json` актуальными для неудачной конфигурации.
 
-После сборки прошейте `firmware.bin` любым подходящим для адаптера и пульта способом, предварительно подключив UART-адаптер к пульту (далее). Для ручной прошивки можно использовать [официальную документацию Espressif esptool для ESP8266](https://docs.espressif.com/projects/esptool/en/latest/esp8266/).
-
 ### 2.9 Подключение UART к пульту
 
 На проверенном пульте выведены площадки `EN`, `3.3V`, `IO0`, `GND`, `RX` и `TX`. К ним необходимо подключить UART-адаптер следующим образом:
@@ -653,13 +662,31 @@ PRE-скрипт до компиляции проверяет конфигура
 | `IO0` | GND только при входе в режим последовательного загрузчика | Выбор режима загрузки ESP8266 |
 | `EN` | 3,3 В / логический HIGH | Разрешение работы микроконтроллера; для обычной работы должен быть HIGH |
 
-Для последовательного программирования `IO0` должен быть LOW в момент входа ESP8266 в загрузчик. Сам процесс прошивки в этом README не описывается — см. официальную документацию esptool.
+Для последовательного программирования `IO0` должен быть LOW в момент входа ESP8266 в загрузчик.
 
 Не подключайте 5-вольтовый UART-сигнал к ESP8266. Если выход 3,3 В адаптера не обеспечивает стабильное питание, используйте подходящий стабилизированный источник 3,3 В и обязательно объединяйте земли. Не оставляй батарейки в пульте при одновременном питании от адаптера, если схема не исключает обратную подачу питания.
 
-После прошивки пульта можно отключить контакт `IO0` и кратковременно соединить контакт `EN` с `GND` для перезапуска пульта в обычном режиме, после чего можно проверить работу пульта не отключая UART-адаптер полностью. 
+### 2.10 Резервная копия родной прошивки
 
-### 2.10 Интеграция с WLED
+Перед прошивкой новой версии обязательно сохраните полный дамп SPI Flash родного пульта. Это позволит восстановить заводскую прошивку и остальные данные, если потребуется вернуть пульт в исходное состояние. Объём Flash у проверенного пульта — 2 МБ.
+
+Это можно сделать, например, через esptool из python:
+
+Переведите ESP8266 в режим последовательного загрузчика: замкните `IO0` на `GND`, кратковременно соедините `EN` с `GND`, затем отпустите `EN`, оставив `IO0` подключённым к `GND`. Вместо `COM6` укажите COM-порт своего адаптера, затем выполните команду:
+
+```bash
+python -m esptool --chip esp8266 --port COM6 --baud 115200 --before no-reset --after no-reset read-flash 0 0x200000 wizmote_original_firmware.bin
+```
+
+Команда считывает все 2 МБ Flash начиная с адреса `0` и сохраняет дамп в файл `wizmote_original_firmware.bin`. Считывание может завершиться ошибкой из-за нестабильного подключения, просто повторите команду несколько раз, пока не получится. Храните эту копию в надёжном месте отдельно от каталога проекта. Описание команды `read-flash` есть в [официальной документации Espressif](https://docs.espressif.com/projects/esptool/en/latest/esp8266/esptool/basic-commands.html#read-flash-contents-read-flash).
+
+### 2.11 Прошивка пульта
+
+После сборки проекта и создания резервной копии родной Flash прошейте `firmware.bin` любым подходящим для адаптера и пульта способом. Для ручной прошивки через esptool следуйте [официальной документации Espressif для ESP8266](https://docs.espressif.com/projects/esptool/en/latest/esp8266/).
+
+После прошивки пульта отключите контакт `IO0` и кратковременно соедините `EN` с `GND`, чтобы перезапустить пульт в обычном режиме. После этого можно проверить его работу, не отключая UART-адаптер полностью.
+
+### 2.12 Интеграция с WLED
 
 Пульт может передавать тот же ESP-NOW-протокол другим совместимым приёмникам, но автоматически созданные JSON-шаблоны предназначены для функции `remote.json` в WLED.
 
@@ -677,7 +704,7 @@ PRE-скрипт до компиляции проверяет конфигура
 
 Каждый контроллер WLED может использовать шаблон набора, назначенного именно ему. Пульт передаёт коды только текущего выбранного набора, поэтому другие контроллеры с шаблонами других наборов не будут выполнять эти команды.
 
-#### 2.10.1 Примеры пользовательских команд
+#### 2.12.1 Примеры пользовательских команд
 
 Загрузить пресет 5:
 
@@ -699,13 +726,13 @@ PRE-скрипт до компиляции проверяет конфигура
 
 JSON API WLED поддерживает объекты состояния с параметрами `on`, `bri`, `ps`, `nl` и другими; см. [официальную документацию JSON API](https://kno.wled.ge/interfaces/json-api/). Парсер команд пульта также принимает HTTP API-команды строкой в параметре `cmd`.
 
-### 2.11 Пробуждение и ограничения
+### 2.13 Пробуждение и ограничения
 
 Ядро Arduino-ESP8266 предоставляет слабый хук `initVariant()`, который вызывается после базовой инициализации аппаратуры, но до `setup()` скетча. Прошивка переопределяет этот хук и выполняет там короткий сырой опрос GPIO — до Serial, EEPROM, Wi-Fi и обычной инициализации проекта. Опрос длится не более 15 мс, фиксирует первую ненулевую маску кнопок HC165 и передаёт её обычному сканеру событий. Для раннего чтения используется задержка стабилизации 50 мкс после импульса LOAD; обычный опрос кнопок сохраняет отдельную задержку 50 мкс. Штатный сканер программно сдвигает время начала захваченного нажатия назад на `DEBOUNCE_DELAY`, поэтому отпускание во время оставшейся инициализации всё ещё может сформировать обычное событие.
 
 Остаётся аппаратное ограничение, которое нельзя устранить одной прошивкой: нажатие, завершившееся **до того, как ранний опрос `initVariant()` дошёл до входов HC165**, невозможно восстановить программно. Для захвата такого импульса нужна аппаратная фиксация нажатия или схема, удерживающая сигнал до готовности контроллера. Изменение переносит первую прикладную выборку на более ранний этап, но не может устранить само время загрузки ESP8266. Для очень коротких пробуждающих нажатий надёжнее удерживать кнопку, пока пульт не включится. Исходный хук описан в [коде запуска ядра Arduino-ESP8266](https://github.com/esp8266/Arduino/blob/master/cores/esp8266/core_esp8266_main.cpp).
 
-### 2.12 Ссылки
+### 2.14 Ссылки
 
 - [Документация WLED ESP-NOW](https://kno.wled.ge/interfaces/espnow/)
 - [Документация WLED JSON API](https://kno.wled.ge/interfaces/json-api/)
