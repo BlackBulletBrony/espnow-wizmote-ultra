@@ -1,0 +1,52 @@
+{
+  "_comment": "Key definitions for WiZmote bank 3",
+  "remote": "ESPNow Remote",
+  "111": {"label": "Bank 3", "cmd": {}},
+
+  "112": {"label": "ON - Short", "cmd": {"on": true}},
+  "113": {"label": "ON - Double", "cmd": {"on": true}},
+  "114": {"label": "ON - Triple", "cmd": {"on": true}},
+  "115": {"label": "ON - Long", "cmd": {"on": true}},
+
+  "116": {"label": "OFF - Short", "cmd": {"on": false}},
+  "117": {"label": "OFF - Double", "cmd": {"on": false}},
+  "118": {"label": "OFF - Triple", "cmd": {"on": false}},
+  "119": {"label": "OFF - Long", "cmd": {"on": false}},
+
+  "120": {"label": "Center/Sleep - Short", "cmd": {"bri": 5}},
+  "121": {"label": "Center/Sleep - Double", "cmd": {"bri": 5}},
+  "122": {"label": "Center/Sleep - Triple", "cmd": {"bri": 5}},
+  "123": {"label": "Center/Sleep - Long", "cmd": {"bri": 5}},
+
+  "124": {"label": "1/Upper - Short", "cmd": "!presetFallback", "PL": 1, "FX": 0, "FP": 0},
+  "125": {"label": "1/Upper - Double", "cmd": "!presetFallback", "PL": 1, "FX": 0, "FP": 0},
+  "126": {"label": "1/Upper - Triple", "cmd": "!presetFallback", "PL": 1, "FX": 0, "FP": 0},
+  "127": {"label": "1/Upper - Long", "cmd": "!presetFallback", "PL": 1, "FX": 0, "FP": 0},
+
+  "128": {"label": "2/Left - Short", "cmd": "!presetFallback", "PL": 2, "FX": 2, "FP": 0},
+  "129": {"label": "2/Left - Double", "cmd": "!presetFallback", "PL": 2, "FX": 2, "FP": 0},
+  "130": {"label": "2/Left - Triple", "cmd": "!presetFallback", "PL": 2, "FX": 2, "FP": 0},
+  "131": {"label": "2/Left - Long", "cmd": "!presetFallback", "PL": 2, "FX": 2, "FP": 0},
+
+  "132": {"label": "3/Lower - Short", "cmd": "!presetFallback", "PL": 3, "FX": 45, "FP": 0},
+  "133": {"label": "3/Lower - Double", "cmd": "!presetFallback", "PL": 3, "FX": 45, "FP": 0},
+  "134": {"label": "3/Lower - Triple", "cmd": "!presetFallback", "PL": 3, "FX": 45, "FP": 0},
+  "135": {"label": "3/Lower - Long", "cmd": "!presetFallback", "PL": 3, "FX": 45, "FP": 0},
+
+  "136": {"label": "4/Right - Short", "cmd": "!presetFallback", "PL": 4, "FX": 8, "FP": 0},
+  "137": {"label": "4/Right - Double", "cmd": "!presetFallback", "PL": 4, "FX": 8, "FP": 0},
+  "138": {"label": "4/Right - Triple", "cmd": "!presetFallback", "PL": 4, "FX": 8, "FP": 0},
+  "139": {"label": "4/Right - Long", "cmd": "!presetFallback", "PL": 4, "FX": 8, "FP": 0},
+
+  "140": {"label": "Brightness- - Short", "cmd": "!decBri"},
+  "141": {"label": "Brightness- - Double", "cmd": "!decBri"},
+  "142": {"label": "Brightness- - Triple", "cmd": "!decBri"},
+  "143": {"label": "Brightness- - Long", "cmd": "!decBri"},
+
+  "144": {"label": "Brightness+ - Short", "cmd": "!incBri"},
+  "145": {"label": "Brightness+ - Double", "cmd": "!incBri"},
+  "146": {"label": "Brightness+ - Triple", "cmd": "!incBri"},
+  "147": {"label": "Brightness+ - Long", "cmd": "!incBri"},
+
+  "255": {"label": "Bank change", "cmd": {}}
+}
