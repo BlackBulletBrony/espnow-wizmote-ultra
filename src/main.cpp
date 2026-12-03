@@ -49,17 +49,10 @@ static uint16_t readWakeButtonMaskEarly() {
 }
 
 // Strong definition overrides the weak initVariant() supplied by the
-// ESP8266 Arduino core. It briefly holds the remote's regulator on and scans
-// the raw button inputs before the sketch's normal startup.
-// Сильное определение переопределяет слабую initVariant() ядра Arduino-ESP8266.
-// Кратковременно удерживает питание пульта и считывает кнопки до обычного запуска скетча.
+// ESP8266 Arduino core and scans the raw button inputs before setup().
+// Сильное определение переопределяет слабую initVariant() ядра Arduino-ESP8266
+// и считывает физические кнопки до вызова setup().
 void initVariant() {
-    // Assert the remote's regulator-enable pin immediately. HIGH keeps the
-    // remote powered after the physical wake key is released. Doing this in
-    // the earliest user hook reduces the time the wake key must remain held.
-    // Сразу включить удержание питания пульта. HIGH не даёт ему выключиться
-    // после отпускания физической кнопки пробуждения. В раннем хуке это
-    // сокращает время, в течение которого кнопку необходимо удерживать.
     pinMode(VOLTAGE_REGULATOR_PIN, OUTPUT);
     digitalWrite(VOLTAGE_REGULATOR_PIN, HIGH);
 

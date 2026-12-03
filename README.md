@@ -60,6 +60,7 @@ The tested remote uses an **ESP8266EX** controller and an **HC165-family** paral
 
 This firmware is **not compatible with the known REV Ritter remote revision that uses a PCA6416A I/O expander**. Other WizMote revisions should be checked separately; the same enclosure does not guarantee identical electronics.
 <img width="600" height="600" alt="S5590c93dfaab4980894a825c1d21803dZ" src="https://github.com/user-attachments/assets/9d8137e3-eea9-44fc-bd2b-220a753f6b4c" /> <img width="400" height="350" alt="IXEk8l4VnJf6LIVAOvWNwhuF1vCS3BcCOu4J5rCMBAFOprcK1HCeVTxOsWVgsvfRw5-lywJ2b9JS_bBAjSr1psCUH_uxduppTixubPtb6gOvPLk4tOJ-_h2NCJIRcgyriGPvF8FJ3O6jAhOGKQHDJIl4jqd8NB48MzYUCLHUn_8FLpsotRCP466Apbv0aZ3v" src="https://github.com/user-attachments/assets/600b6d67-125e-42a8-a742-b1cc79a6cfb8" />
+
 I bought this DOMRAEM WLED WiFi remote control on Aliexpress - https://ali.click/jgkos1g
 #### 1.5.2 UART adapter for connecting to a PC and flashing
 
@@ -234,6 +235,14 @@ The resulting firmware image is located here:
 .pio/build/esp_wroom_02/firmware.bin
 ```
 The PRE script validates the bank/button configuration, allocates codes and creates `include/WizMoteCodeMap.h`. The POST script generates WLED templates only after the firmware binary has been created successfully. If the build fails, do not assume that existing `remote.wledN.json` files match the failed configuration.
+
+The build-tool tests use only Python's standard library. Run them from the project root:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+They cover bank/button configuration validation, legacy code compatibility, code uniqueness and overflow protection, generated C++ code-map output, and WLED JSON template generation/default commands. These are host-side tests; they do not emulate the ESP8266, physical button scanning or over-the-air ESP-NOW delivery.
 ### 1.9 Connecting UART to the remote
 
 The tested remote exposes pads labelled `EN`, `3.3V`, `IO0`, `GND`, `RX` and `TX`. Connect the UART adapter as follows:
@@ -376,6 +385,7 @@ Long-команды повторяются, пока физическая кно
 Проверенный пульт использует контроллер **ESP8266EX** и регистр параллельного ввода/последовательного вывода семейства **HC165** для опроса кнопок. Маркировка регистра на проверенном экземпляре — **`5CAJ3KM`** (семейство HC165).
 Прошивка **не совместима с известной ревизией пульта REV Ritter, в которой используется расширитель ввода-вывода PCA6416A**. Другие ревизии WizMote нужно проверять отдельно: одинаковый корпус не гарантирует одинаковую электронику.
 <img width="600" height="600" alt="S5590c93dfaab4980894a825c1d21803dZ" src="https://github.com/user-attachments/assets/9d8137e3-eea9-44fc-bd2b-220a753f6b4c" /> <img width="400" height="350" alt="IXEk8l4VnJf6LIVAOvWNwhuF1vCS3BcCOu4J5rCMBAFOprcK1HCeVTxOsWVgsvfRw5-lywJ2b9JS_bBAjSr1psCUH_uxduppTixubPtb6gOvPLk4tOJ-_h2NCJIRcgyriGPvF8FJ3O6jAhOGKQHDJIl4jqd8NB48MzYUCLHUn_8FLpsotRCP466Apbv0aZ3v" src="https://github.com/user-attachments/assets/600b6d67-125e-42a8-a742-b1cc79a6cfb8" />
+
 Я купил такой DOMRAEM WLED WiFi пульт на Aliexpress - https://ali.click/jgkos1g
 #### 2.5.2 UART-адаптер для подключения к ПК и прошивке
 
@@ -549,6 +559,14 @@ Short всегда включён. Настройка Long независима 
 .pio/build/esp_wroom_02/firmware.bin
 ```
 PRE-скрипт до компиляции проверяет настройки наборов и кнопок, распределяет коды и создаёт `include/WizMoteCodeMap.h`. POST-скрипт генерирует WLED-шаблоны только после успешного создания бинарного файла. Если сборка завершилась ошибкой, не считайте существующие `remote.wledN.json` актуальными для неудачной конфигурации.
+
+Тесты инструментов сборки используют только стандартную библиотеку Python. Запускайте их из корневого каталога проекта:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Они проверяют валидацию настроек наборов и кнопок, совместимость старых кодов, уникальность кодов и защиту от переполнения, генерацию C++-таблицы кодов, а также создание JSON-шаблонов WLED и команд по умолчанию. Это тесты инструментов на ПК: они не эмулируют ESP8266, физический опрос кнопок или доставку пакетов ESP-NOW по радио.
 ### 2.9 Подключение UART к пульту
 
 На проверенном пульте выведены площадки `EN`, `3.3V`, `IO0`, `GND`, `RX` и `TX`. К ним необходимо подключить UART-адаптер следующим образом:

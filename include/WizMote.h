@@ -4,7 +4,6 @@
 #include <ESP8266WiFi.h>
 #include <Arduino.h>
 #include <EEPROM.h>
-#include <Wire.h>
 #include <configuration.h>
 #include <WizMoteConfig.h>
 #include <WizMoteCodeMap.h>
