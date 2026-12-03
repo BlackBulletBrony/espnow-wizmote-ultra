@@ -75,10 +75,10 @@ void initVariant() {
     digitalWrite(loadPin, HIGH);
     digitalWrite(clockPin, HIGH);
 
-    // Scan for up to 15 ms. This gives the HC165 and its input network
+    // Scan for up to 50 ms. This gives the HC165 and its input network
     // additional time to become readable after the remote power rail starts.
     // The hook exits immediately as soon as any key is detected.
-    // Опрос выполняется до 15 мс: это даёт HC165 и цепям его входов больше
+    // Опрос выполняется до 50 мс: это даёт HC165 и цепям его входов больше
     // времени стабилизироваться после включения питания пульта. При обнаружении
     // любой кнопки хук завершается немедленно.
     const uint32_t startUs = micros();

@@ -1,5 +1,4 @@
-# PlatformIO POST script: generate per-bank remoteN.json templates after firmware.bin.
-# POST-скрипт PlatformIO: создать шаблоны remoteN.json после firmware.bin.
+# PlatformIO POST script: create remote.wledN.json after a successful firmware build / POST-скрипт PlatformIO: создать remote.wledN.json после успешной сборки прошивки.
 Import("env")
 
 if env.IsIntegrationDump():
@@ -13,10 +12,10 @@ from wizmote_build_tools import allocate_codes, generate_remote_templates
 
 
 def generate_templates_after_success(source, target, env):
-    """SCons post-action callback. The third argument must be named env."""
+    """Generate WLED templates only after the firmware image has been built."""
     allocation = allocate_codes(project_dir)
     files = generate_remote_templates(project_dir, allocation)
-    print("\nWizMote remote.json templates created after successful firmware build:")
+    print("\nWizMote remote.wledN.json templates created after successful firmware build:")
     for path in files:
         print("  %s" % path)
 

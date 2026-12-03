@@ -1,24 +1,19 @@
-// This is the baud rate the serial interface will use for communication.
+#ifndef CONFIGURATION_H
+#define CONFIGURATION_H
+
+// UART baud rate / Скорость UART.
 #define BAUD_RATE 115200
-
-// This is the space in bytes that will be reserved in EEPROM for storing
-// data that should be persisted.
+// EEPROM allocation size in bytes / Размер выделенной области EEPROM, байт.
 #define EEPROM_SIZE 32
-
-// This is the offset at which the sequence number will be stored
-// inside the EEPROM.
+// EEPROM offset reserved for the ESP-NOW sequence counter / Смещение счётчика последовательности ESP-NOW в EEPROM.
 #define EEPROM_SEQUENCE_OFFSET 0
-
-// Under normal circumstances the pins would be SDA=4 and SCL=5, but for
-// some strange reason the PCA6414A is connected the other way around.
+// I2C pins are swapped on the supported remote board / На поддерживаемой плате пульта линии I2C подключены наоборот.
 #define SDA_PIN 14
 #define SCL_PIN 2
-
-// PCA6416A - Low-voltage translating 16-bit I2C-bus/SMBus I/O expander
-//   Datasheet: https://www.nxp.com/docs/en/data-sheet/PCA6416A.pdf
-#define PCA6416A_I2C_ADDR       0x20
-#define PCA6416A_INPORT0        0x00
-
-// The ESP's Pin 16 is connected to the enable pin of a voltage regulator.
-// Setting this Pin to HIGH lets the remote stay awake.
+// PCA6416A I2C address and input-port register / Адрес PCA6416A и регистр входного порта.
+#define PCA6416A_I2C_ADDR 0x20
+#define PCA6416A_INPORT0 0x00
+// GPIO16 controls the voltage regulator enable; HIGH keeps the remote powered / GPIO16 управляет стабилизатором питания; HIGH удерживает питание пульта включённым.
 #define VOLTAGE_REGULATOR_PIN 16
+
+#endif // CONFIGURATION_H
